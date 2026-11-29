@@ -1,0 +1,59 @@
+---
+title: "Summary_Stats"
+date: "2026-11-19"
+output:
+  word_document: default
+  html_document:
+    toc: true
+   
+  pdf_document: default
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(here)
+df = read.csv(here("data", "clean", "final_data.csv"))
+df$rate_per_1000 = 1000 * df$total_incidents / df$pop_2020
+```
+
+
+## Summary stats
+```{r rate-summary-stats}
+q <- quantile(df$rate_per_1000, c(.1, .25, .5, .75, .9))
+
+tab <- data.frame(
+  Statistic = c("Minimum", "10th percentile", "25th percentile",
+                "Median", "Mean", "75th percentile", "90th percentile",
+                "Maximum", "Std. deviation"),
+  Value = c(min(df$rate_per_1000), q[["10%"]], q[["25%"]],
+            q[["50%"]], mean(df$rate_per_1000), q[["75%"]], q[["90%"]],
+            max(df$rate_per_1000), sd(df$rate_per_1000))
+)
+
+knitr::kable(tab, digits = 1, col.names = c("Statistic", ""),
+             align = c("l", "r"),
+             caption = "Summary stats for violent incedents per 1000 residents(2016-2022)")
+```
+```{r rate-boxplot, fig.width=6, fig.height=3}
+boxplot(df$rate_per_1000,
+        horizontal = TRUE,
+        
+        col = "gray85",
+        xlab = "Violent incidents per 1,000 residents (log scale)",
+        main = "Neighborhood violent crime rates, 2016 to 2022")
+```
+## huge outliers detected as boxplot shows, most likely due to low population, below is a check
+```{r check}
+out_rates <- boxplot.stats(df$rate_per_1000)$out
+outliers <- df[df$rate_per_1000 %in% out_rates,
+               c("neighborhood", "pop_2020", "total_incidents", "rate_per_1000")]
+outliers[order(-outliers$rate_per_1000), ]
+
+```
+
+
+
+```{r citywide-stats}
+1000 * sum(df$total_incidents)/ sum(df$pop_2020)
+weighted.mean(df$rate_per_1000,df$pop_2020)
+median(df$rate_per_1000)
+```
