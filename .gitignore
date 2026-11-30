@@ -3,7 +3,9 @@ __pycache__/
 .venv/
 venv/
 data/raw/
-data/clean/
+data/clean/*
+!data/clean/*.csv
+!data/clean/*.png
 *.db
 *.sqlite
 .env
